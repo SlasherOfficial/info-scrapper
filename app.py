@@ -1,6 +1,6 @@
 # ============================================================
 #   Vexis Info Tool — Backend
-#   Made by Vexirisk 
+#   Made by Vexirisk
 # ============================================================
 import os
 import json
@@ -25,14 +25,11 @@ def make_json_response(data: dict, status_code: int = 200) -> Response:
     return Response(body, status=status_code, mimetype="application/json; charset=utf-8")
 
 
-# ---------- Front-end ----------
 @app.route("/", methods=["GET"])
 def root():
-    """Serve the Vexis Info Tool HTML front-end."""
     return send_from_directory(BASE_DIR, "index.html")
 
 
-# ---------- API status ----------
 @app.route("/api", methods=["GET"])
 def api_status():
     return make_json_response({
@@ -43,7 +40,6 @@ def api_status():
     })
 
 
-# ---------- Player lookup ----------
 @app.route("/info", methods=["GET", "POST"])
 def get_player_info():
     if request.method == "POST" and request.is_json:
