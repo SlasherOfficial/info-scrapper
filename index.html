@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#080b10" />
+<title>Vexis Info Tool — Free Fire OB56</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b10;
+    --panel: #121a24;
+    --panel-2: #0f1620;
+    --border: #223041;
+    --text: #e6edf5;
+    --muted: #8a9bb0;
+    --dim: #6b7c90;
+    --accent: #ff6b1a;
+    --accent-2: #ffb020;
+    --ok: #22c55e;
+    --err: #ef4444;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(900px 500px at 50% -150px, rgba(255,107,26,0.12), transparent 70%);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  .app { max-width: 1080px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* ---------- Header ---------- */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 46px; height: 46px; display: grid; place-items: center;
+    font-size: 24px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 8px 24px rgba(255,107,26,0.35);
+  }
+  .brand h1 {
+    font-family: 'Rajdhani', 'Inter', sans-serif;
+    font-size: 22px; letter-spacing: 0.5px; margin: 0; line-height: 1.1;
+  }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+
+  .pill {
+    font-size: 12px; padding: 6px 12px; border-radius: 999px;
+    font-weight: 600; border: 1px solid transparent; white-space: nowrap;
+  }
+  .pill-muted { background: #16202c; color: var(--muted); border-color: var(--border); }
+  .pill-ok    { background: rgba(34,197,94,0.12); color: var(--ok); border-color: rgba(34,197,94,0.3); }
+  .pill-err   { background: rgba(239,68,68,0.12); color: var(--err); border-color: rgba(239,68,68,0.3); }
+
+  .icon-btn {
+    background: #16202c; border: 1px solid var(--border); color: var(--text);
+    width: 38px; height: 38px; border-radius: 10px; cursor: pointer;
+    font-size: 16px; transition: 0.15s;
+  }
+  .icon-btn:hover { background: #1c2836; }
+
+  /* ---------- Settings ---------- */
+  .settings {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; margin-bottom: 20px;
+  }
+  .settings label {
+    display: block; font-size: 11px; color: var(--muted); margin-bottom: 8px;
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+  }
+  .settings-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .settings-row input {
+    flex: 1; min-width: 200px; background: #0d1219; border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 14px; color: var(--text);
+    font-size: 14px; outline: none; font-family: inherit;
+  }
+  .settings-row input:focus { border-color: var(--accent); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    border: none; border-radius: 10px; padding: 11px 18px; font-size: 14px;
+    font-weight: 700; cursor: pointer; transition: 0.15s; font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #0a0e14;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-ghost {
+    background: #16202c; color: var(--text); border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: #1c2836; }
+
+  /* ---------- Search ---------- */
+  .search-form { display: flex; gap: 10px; flex-wrap: wrap; }
+  .input-wrap { position: relative; flex: 1; min-width: 240px; }
+  .input-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 15px; opacity: 0.6; pointer-events: none;
+  }
+  .input-wrap input {
+    width: 100%; background: #0d1219; border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 14px 14px 42px; color: var(--text);
+    font-size: 15px; outline: none; transition: 0.15s; font-family: inherit;
+  }
+  .input-wrap input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,107,26,0.15);
+  }
+  .input-wrap input::placeholder { color: #5a6a7d; }
+  .hint { font-size: 12px; color: var(--dim); margin: 8px 0 0; }
+
+  /* ---------- States ---------- */
+  .error {
+    background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.35);
+    color: #ffb4b4; padding: 14px 16px; border-radius: 12px;
+    margin-top: 20px; font-size: 14px; word-break: break-word;
+  }
+  .loading {
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    padding: 60px 0; color: var(--muted); font-size: 14px; text-align: center;
+  }
+  .spinner {
+    width: 38px; height: 38px; border: 3px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- Result ---------- */
+  main { margin-top: 28px; display: flex; flex-direction: column; gap: 16px; }
+
+  .grid-2, .grid-3, .grid-4 { display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+  }
+  .card-title {
+    font-family: 'Rajdhani', 'Inter', sans-serif; font-size: 16px;
+    letter-spacing: 0.6px; text-transform: uppercase; color: var(--accent-2);
+    margin: 0 0 16px;
+  }
+
+  /* Profile */
+  .profile-card { padding: 24px; }
+  .profile-head { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+  .avatar {
+    width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center;
+    font-family: 'Rajdhani', sans-serif; font-size: 32px; font-weight: 700;
+    color: #0a0e14; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 10px 30px rgba(255,107,26,0.3); flex-shrink: 0;
+  }
+  .profile-meta { flex: 1; min-width: 220px; }
+  .profile-meta h2 {
+    font-family: 'Rajdhani', 'Inter', sans-serif; font-size: 28px;
+    margin: 0 0 6px; letter-spacing: 0.5px; word-break: break-word;
+  }
+  .uid-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .uid { font-size: 13px; color: var(--muted); font-family: ui-monospace, monospace; }
+
+  .chip-btn {
+    background: #16202c; border: 1px solid var(--border); color: var(--text);
+    font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px;
+    cursor: pointer; transition: 0.15s; font-family: inherit;
+  }
+  .chip-btn:hover { background: #1c2836; border-color: #2c3e52; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .badge {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+    text-transform: uppercase; padding: 5px 10px; border-radius: 8px;
+    background: #16202c; border: 1px solid var(--border); color: #b6c4d4;
+  }
+  .badge-gold {
+    background: rgba(255,176,32,0.12); border-color: rgba(255,176,32,0.35);
+    color: var(--accent-2);
+  }
+  .badge-ok {
+    background: rgba(34,197,94,0.1); border-color: rgba(34,197,94,0.3);
+    color: var(--ok);
+  }
+
+  .bio {
+    margin: 14px 0 0; padding-left: 12px; border-left: 3px solid var(--accent);
+    color: #b6c4d4; font-size: 14px; font-style: italic; word-break: break-word;
+  }
+
+  /* Stats */
+  .stat {
+    background: #0d1219; border: 1px solid #1b2635;
+    border-radius: 12px; padding: 14px;
+  }
+  .stat-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--dim); font-weight: 700; margin-bottom: 6px;
+  }
+  .stat-value {
+    font-family: 'Rajdhani', 'Inter', sans-serif; font-size: 22px;
+    font-weight: 700; color: var(--text); line-height: 1.1; word-break: break-word;
+  }
+  .stat-sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
+
+  .battle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  /* Key-value rows */
+  .kv {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 9px 0; border-bottom: 1px dashed #1b2635; font-size: 14px;
+  }
+  .kv:last-child { border-bottom: none; }
+  .kv span { color: var(--muted); flex-shrink: 0; }
+  .kv strong { color: var(--text); text-align: right; word-break: break-word; font-weight: 600; }
+  .kv-block { flex-direction: column; gap: 8px; }
+  .kv-block strong { text-align: left; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 12px; font-family: ui-monospace, monospace;
+    background: #16202c; border: 1px solid var(--border);
+    border-radius: 7px; padding: 4px 9px; color: #b6c4d4;
+  }
+
+  .muted { color: var(--dim); font-size: 14px; margin: 0; }
+
+  /* Raw JSON */
+  .raw-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .raw-head .card-title { margin: 0; }
+  .raw-card details summary {
+    cursor: pointer; color: var(--muted); font-size: 13px;
+    user-select: none; padding: 6px 0;
+  }
+  .raw-card pre {
+    background: #0a0e14; border: 1px solid #1b2635; border-radius: 10px;
+    padding: 16px; overflow: auto; max-height: 420px;
+    font-size: 12px; line-height: 1.6; margin: 12px 0 0; color: #9fd5b3;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 50px; text-align: center; font-size: 13px; color: #5a6a7d;
+  }
+  .footer a { color: var(--accent-2); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: 1fr; }
+    .battle-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .avatar { width: 68px; height: 68px; font-size: 26px; }
+    .profile-meta h2 { font-size: 22px; }
+    .app { padding: 18px 12px 40px; }
+    .brand h1 { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+  <header class="header">
+    <div class="brand">
+      <div class="logo">🔥</div>
+      <div>
+        <h1>Vexis Info Tool</h1>
+        <p>Free Fire OB56 • Player Lookup</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="apiStatus" class="pill pill-muted">Checking API…</span>
+      <button id="settingsBtn" class="icon-btn" title="API settings" aria-label="API settings">⚙️</button>
+    </div>
+  </header>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="settings" id="settingsPanel" hidden>
+    <label for="apiBase">API Base URL</label>
+    <div class="settings-row">
+      <input id="apiBase" type="text" placeholder="https://your-app.vercel.app" />
+      <button id="saveApiBase" class="btn btn-primary">Save</button>
+      <button id="clearApiBase" class="btn btn-ghost">Clear</button>
+    </div>
+    <p class="hint">Leave empty to use the same origin as this page.</p>
+  </section>
+
+  <!-- ============ SEARCH ============ -->
+  <section class="search">
+    <form id="searchForm" class="search-form" autocomplete="off">
+      <div class="input-wrap">
+        <span class="input-icon">🔍</span>
+        <input id="uidInput" type="text" inputmode="numeric" maxlength="20"
+               placeholder="Enter Free Fire UID (e.g. 1704140050)" />
+      </div>
+      <button type="submit" class="btn btn-primary" id="searchBtn">Search</button>
+    </form>
+    <p class="hint">Numeric Free Fire UID only. Requests may take a few seconds.</p>
+  </section>
+
+  <!-- ============ STATES ============ -->
+  <section id="errorBox" class="error" hidden></section>
+
+  <section id="loading" class="loading" hidden>
+    <div class="spinner"></div>
+    <p>Fetching player data…</p>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <main id="result" hidden></main>
+
+  <footer class="footer">
+    <p>Vexis Info Tool • Made by Vexirisk • Data from Free Fire OB56</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============ Helpers ============ */
+  const $ = (s) => document.querySelector(s);
+
+  const esc = (v) => {
+    if (v === null || v === undefined) return '';
+    return String(v).replace(/[&<>"']/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+  };
+
+  const show = (v, fallback = '—') => {
+    if (v === null || v === undefined || v === '' || v === false) return fallback;
+    return v;
+  };
+
+  const formatDuration = (sec) => {
+    if (!sec || sec <= 0) return '—';
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  };
+
+  /* ============ State ============ */
+  function getStoredApiBase() {
+    const stored = localStorage.getItem('ff_api_base');
+    if (stored !== null) return stored;
+    return location.protocol === 'file:' ? 'http://localhost:5003' : '';
+  }
+
+  const state = {
+    apiBase: getStoredApiBase(),
+    current: null,
+  };
+
+  const apiUrl = (path) => state.apiBase.replace(/\/+$/, '') + path;
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+      return true;
+    }
+  }
+
+  /* ============ UI state ============ */
+  const showLoading = () => { $('#loading').hidden = false; };
+  const hideLoading = () => { $('#loading').hidden = true; };
+
+  function showError(msg) {
+    const box = $('#errorBox');
+    box.textContent = msg;
+    box.hidden = false;
+  }
+  function hideError() { $('#errorBox').hidden = true; }
+
+  /* ============ API status ============ */
+  async function checkApi() {
+    const pill = $('#apiStatus');
+    pill.textContent = 'Checking API…';
+    pill.className = 'pill pill-muted';
+    try {
+      const res = await fetch(apiUrl('/api'), { cache: 'no-store' });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      if (!data || !data.service) throw new Error();
+      pill.textContent = 'API Online';
+      pill.className = 'pill pill-ok';
+    } catch {
+      pill.textContent = 'API Offline';
+      pill.className = 'pill pill-err';
+    }
+  }
+
+  /* ============ Render helpers ============ */
+  function statCard(label, value) {
+    return `<div class="stat">
+      <div class="stat-label">${esc(label)}</div>
+      <div class="stat-value">${esc(show(value))}</div>
+    </div>`;
+  }
+
+  function battleCard(title, s) {
+    if (!s) {
+      return `<div class="card battle-card">
+        <h3 class="card-title">${esc(title)}</h3>
+        <p class="muted">No data available</p>
+      </div>`;
+    }
+    const winRate = (s.win_rate_percentage ?? 0) + '%';
+    return `<div class="card battle-card">
+      <h3 class="card-title">${esc(title)}</h3>
+      <div class="battle-grid">
+        ${statCard('Matches', s.matches_played)}
+        ${statCard('Wins', s.wins)}
+        ${statCard('Kills', s.kills)}
+        ${statCard('K/D', s.kd_ratio)}
+        ${statCard('Win Rate', winRate)}
+        ${statCard('Headshots', s.headshots)}
+        ${statCard('Damage', s.damage_dealt)}
+        ${statCard('Knockdowns', s.knockdowns)}
+        ${statCard('Survival', formatDuration(s.survival_time_seconds))}
+      </div>
+    </div>`;
+  }
+
+  /* ============ Main render ============ */
+  function render(data) {
+    const id  = data.identity || {};
+    const p   = data.profile || {};
+    const r   = data.rank_info || {};
+    const acc = data.account || {};
+    const pet = data.pet || {};
+    const g   = data.guild || {};
+    const eq  = data.equipment || {};
+    const pb  = data.pass_and_badges || {};
+    const bs  = data.battle_statistics || {};
+
+    const name = id.name || 'Unknown';
+    const initials = name.trim().slice(0, 2).toUpperCase() || '??';
+
+    const skills = Array.isArray(eq.skills) ? eq.skills : [];
+    const items  = Array.isArray(eq.all_equipped_item_ids) ? eq.all_equipped_item_ids : [];
+
+    const hasGuild = !!g.guild_name;
+    const hasPet   = !!pet.pet_name && pet.pet_name !== 'None';
+
+    const html = `
+      <!-- Profile -->
+      <div class="card profile-card">
+        <div class="profile-head">
+          <div class="avatar">${esc(initials)}</div>
+          <div class="profile-meta">
+            <h2>${esc(name)}</h2>
+            <div class="uid-row">
+              <span class="uid">UID: ${esc(show(id.uid))}</span>
+              <button class="chip-btn" data-copy="${esc(show(id.uid, ''))}">Copy UID</button>
+            </div>
+            <div class="badges">
+              <span class="badge">${esc(show(id.region))}</span>
+              <span class="badge">Level ${esc(show(p.level, 0))}</span>
+              <span class="badge badge-gold">Prime ${esc(show(p.prime_level, 0))}</span>
+              <span class="badge badge-ok">${esc(show(acc.release, 'OB56'))}</span>
+            </div>
+            ${p.bio ? `<p class="bio">“${esc(p.bio)}”</p>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <!-- Overview -->
+      <div class="card">
+        <h3 class="card-title">Overview</h3>
+        <div class="grid-4">
+          ${statCard('Likes', p.likes_formatted ?? p.likes)}
+          ${statCard('EXP', p.exp_formatted ?? p.exp)}
+          ${statCard('Account Age', p.account_age)}
+          ${statCard('Last Login', p.last_login)}
+          ${statCard('Created', p.created_at)}
+          ${statCard('Last Update', p.last_update)}
+          ${statCard('Credit Score', acc.credit_score)}
+          ${statCard('Season', acc.season)}
+        </div>
+      </div>
+
+      <!-- Rank -->
+      <div class="card">
+        <h3 class="card-title">Rank</h3>
+        <div class="grid-4">
+          ${statCard('BR Points', r.br_points_formatted ?? r.br_points)}
+          ${statCard('BR Max Rank', r.br_max_rank)}
+          ${statCard('CS Points', r.cs_points_formatted ?? r.cs_points)}
+          ${statCard('CS Max Rank', r.cs_max_rank)}
+        </div>
+      </div>
+
+      <!-- Battle Stats -->
+      <div class="grid-3">
+        ${battleCard('Solo', bs.solo)}
+        ${battleCard('Duo', bs.duo)}
+        ${battleCard('Squad', bs.squad)}
+      </div>
+
+      <!-- Guild + Pet -->
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">Guild</h3>
+          ${hasGuild ? `
+            <div class="kv"><span>Name</span><strong>${esc(g.guild_name)}</strong></div>
+            <div class="kv"><span>ID</span><strong>${esc(show(g.guild_id))}</strong></div>
+            <div class="kv"><span>Level</span><strong>${esc(show(g.guild_level))}</strong></div>
+            <div class="kv"><span>Members</span><strong>${esc(show(g.members_formatted))}</strong></div>
+            <div class="kv"><span>Leader</span><strong>${esc(show(g.leader))}</strong></div>
+            <div class="kv"><span>Leader Level</span><strong>${esc(show(g.leader_level))}</strong></div>
+          ` : `<p class="muted">No guild</p>`}
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Pet</h3>
+          ${hasPet ? `
+            <div class="kv"><span>Name</span><strong>${esc(pet.pet_name)}</strong></div>
+            <div class="kv"><span>Level</span><strong>${esc(show(pet.pet_level))}</strong></div>
+            <div class="kv"><span>EXP</span><strong>${esc(show(pet.pet_exp))}</strong></div>
+            <div class="kv"><span>Skin ID</span><strong>${esc(show(pet.pet_skin_id))}</strong></div>
+          ` : `<p class="muted">No pet equipped</p>`}
+        </div>
+      </div>
+
+      <!-- Account + Equipment -->
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">Account</h3>
+          <div class="kv"><span>Title ID</span><strong>${esc(show(acc.title_id))}</strong></div>
+          <div class="kv"><span>Gender</span><strong>${esc(show(acc.gender))}</strong></div>
+          <div class="kv"><span>Language</span><strong>${esc(show(acc.language))}</strong></div>
+          <div class="kv"><span>Credit State</span><strong>${esc(show(acc.credit_state))}</strong></div>
+          <div class="kv"><span>Booyah Pass Badges</span><strong>${esc(show(pb.booyah_pass_badges, 0))}</strong></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Equipment</h3>
+          <div class="kv"><span>Avatar ID</span><strong>${esc(show(eq.avatar_id))}</strong></div>
+          <div class="kv"><span>Banner ID</span><strong>${esc(show(eq.banner_id))}</strong></div>
+          <div class="kv"><span>Character ID</span><strong>${esc(show(eq.equipped_character_id))}</strong></div>
+          <div class="kv"><span>Outfit ID</span><strong>${esc(show(eq.equipped_outfit_id))}</strong></div>
+          <div class="kv"><span>Weapon Skin ID</span><strong>${esc(show(eq.equipped_weapon_skin_id))}</strong></div>
+          ${skills.length ? `
+            <div class="kv kv-block">
+              <span>Skills</span>
+              <div class="chips">${skills.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
+            </div>` : ''}
+          ${items.length ? `
+            <div class="kv kv-block">
+              <span>Equipped Items</span>
+              <div class="chips">${items.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
+            </div>` : ''}
+        </div>
+      </div>
+
+      <!-- Raw JSON -->
+      <div class="card raw-card">
+        <div class="raw-head">
+          <h3 class="card-title">Raw JSON</h3>
+          <button class="chip-btn" id="copyJsonBtn">Copy JSON</button>
+        </div>
+        <details>
+          <summary>Show raw response</summary>
+          <pre><code>${esc(JSON.stringify(data, null, 2))}</code></pre>
+        </details>
+      </div>
+    `;
+
+    const result = $('#result');
+    result.innerHTML = html;
+    result.hidden = false;
+  }
+
+  /* ============ Search ============ */
+  async function doSearch(uid) {
+    hideError();
+    state.current = null;
+    $('#result').hidden = true;
+    $('#result').innerHTML = '';
+    showLoading();
+    $('#searchBtn').disabled = true;
+
+    try {
+      const res = await fetch(apiUrl(`/info?uid=${encodeURIComponent(uid)}`), { cache: 'no-store' });
+      const text = await res.text();
+
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error('Invalid response from server. Check the API Base URL.');
+      }
+
+      if (!res.ok || data.status === 'error') {
+        throw new Error(data.message || `Request failed (HTTP ${res.status})`);
+      }
+
+      state.current = data;
+      render(data);
+    } catch (e) {
+      showError(e.message || 'Something went wrong. Please try again.');
+    } finally {
+      hideLoading();
+      $('#searchBtn').disabled = false;
+    }
+  }
+
+  /* ============ Events ============ */
+  $('#searchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const uid = $('#uidInput').value.trim();
+    if (!/^\d+$/.test(uid)) {
+      showError('Please enter a valid numeric Free Fire UID (digits only).');
+      return;
+    }
+    doSearch(uid);
+  });
+
+  // Delegated copy handling
+  $('#result').addEventListener('click', async (e) => {
+    const copyBtn = e.target.closest('[data-copy]');
+    if (copyBtn) {
+      const ok = await copyText(copyBtn.dataset.copy);
+      const old = copyBtn.textContent;
+      copyBtn.textContent = ok ? 'Copied!' : 'Failed';
+      setTimeout(() => { copyBtn.textContent = old; }, 1200);
+      return;
+    }
+
+    if (e.target.id === 'copyJsonBtn') {
+      if (!state.current) return;
+      const ok = await copyText(JSON.stringify(state.current, null, 2));
+      const btn = e.target;
+      const old = btn.textContent;
+      btn.textContent = ok ? 'Copied!' : 'Failed';
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    }
+  });
+
+  // Settings toggle
+  $('#settingsBtn').addEventListener('click', () => {
+    const panel = $('#settingsPanel');
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) {
+      $('#apiBase').value = state.apiBase;
+      $('#apiBase').focus();
+    }
+  });
+
+  // Save API base (auto-prepends https:// if missing)
+  $('#saveApiBase').addEventListener('click', () => {
+    let val = $('#apiBase').value.trim().replace(/\/+$/, '');
+    if (val && !/^https?:\/\//i.test(val)) val = 'https://' + val;
+    state.apiBase = val;
+    localStorage.setItem('ff_api_base', val);
+    $('#settingsPanel').hidden = true;
+    checkApi();
+  });
+
+  // Clear API base (reset to same-origin)
+  $('#clearApiBase').addEventListener('click', () => {
+    state.apiBase = '';
+    localStorage.removeItem('ff_api_base');
+    $('#apiBase').value = '';
+    $('#settingsPanel').hidden = true;
+    checkApi();
+  });
+
+  // Enter key in settings input = Save
+  $('#apiBase').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('#saveApiBase').click();
+    }
+  });
+
+  /* ============ Init ============ */
+  checkApi();
+  $('#uidInput').focus();
+})();
+</script>
+</body>
+</html>
